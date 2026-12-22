@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Policy impact tracker</title>
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Policy Tracker"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1e2023);--ink:light-dark(#0c0d0e,#eceded);--dim:light-dark(#54585e,#a2a6ac);--line:light-dark(#c6c9ce,#363a3f);--up:light-dark(#0a6b43,#58cf98);--down:light-dark(#b83800,#ff7a3d);--watch:light-dark(#5b6169,#a9afb7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+button,select,input{font:inherit;color:inherit;min-height:44px}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid #ff4f00;outline-offset:2px}
+.up{--c:var(--up)}.down{--c:var(--down)}.watch{--c:var(--watch)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:calc(28px + env(safe-area-inset-top)) 20px}#chk{font-size:14px}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:500;letter-spacing:-.03em;margin:0 0 8px}
+header p{margin:0;color:var(--dim);max-width:64ch}
+#read{display:flex;flex-wrap:wrap;gap:8px 32px;margin:22px 0 6px}#read div{font-size:14px;color:var(--dim)}#read b{display:block;font-size:30px;line-height:1.1;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}#read .up b,#read .down b{color:var(--c)}
+#scale{display:block;width:100%;height:210px}#scale text{fill:var(--dim);font-size:13px}#scale .hit{fill:transparent;cursor:pointer}#scale g:hover .hit{fill:color-mix(in srgb,var(--ink) 10%,transparent)}
+</style>
+<header class="w"><h1>Policy impact tracker</h1><p>Decisions by the Union Cabinet, ministries, states and regulators, and the listed Indian companies each one may help or hurt.</p>
+<p id="chk"></p>
+<div id="read" aria-live="polite"></div><svg id="scale" role="img" aria-label="Companies linked per day: may benefit above the line, may be hurt below"></svg></header>
+<style>
+#bar{background:var(--bg);border-block:1px solid var(--ink);z-index:2}#bar .w{display:flex;flex-wrap:wrap;gap:8px 10px;padding-block:10px}@media(min-width:900px){#bar{position:sticky;top:0}}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}.seg button{border:0;background:none;padding:0 13px;font-size:15px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#bar select,#bar input{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px}#q{flex:1 1 200px;font-size:16px}#sec{max-width:210px}
+.plain{border:1px solid var(--line);border-radius:8px;background:none;padding:0 14px}
+#more,#tabs{display:none}
+@media(max-width:700px){.seg{flex:1 1 100%}.seg button{flex:1;padding:0 6px}#sec{flex:1 1 100%;max-width:none}#more{display:block}#q{flex:1 1 0}
+#bar{position:sticky;top:0;padding-top:env(safe-area-inset-top)}#bar .w>*{order:2}#q,#more{order:1!important}#bar:not(.open) .w>:not(#q,#more){display:none}#bar .seg[data-k=view],#bar #star{display:none}#clear{flex:1}
+#tabs{display:flex;position:fixed;inset:auto 0 0;z-index:3;background:var(--card);border-top:1px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}#tabs button{flex:1;border:0;background:none;min-height:54px;font-weight:500;color:var(--dim);border-top:3px solid transparent}#tabs [aria-pressed=true]{color:var(--ink);border-top-color:#ff4f00}
+body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}header p:not(#chk){font-size:15px}#read{gap:8px 22px;margin-top:14px}#read b{font-size:24px}}
+</style>
+<div id="bar"><div class="w">
+<div class="seg" data-k="view" role="group" aria-label="View"><button data-v="news">News</button><button data-v="stocks">Stocks</button></div>
+<div class="seg" data-k="days" role="group" aria-label="Period"><button data-v="31">1 month</button><button data-v="61">2 months</button><button data-v="92">3 months</button><button data-v="9999">All</button></div>
+<div class="seg" data-k="dir" role="group" aria-label="Impact"><button data-v="">Any</button><button data-v="up">Benefit</button><button data-v="down">Hurt</button><button data-v="watch">Watch</button></div>
+<div class="seg" data-k="cap" role="group" aria-label="Company size"><button data-v="">All caps</button><button data-v="L">Large</button><button data-v="M">Mid</button><button data-v="S">Small</button></div>
+<div class="seg" data-k="src" role="group" aria-label="Reliability"><button data-v="">A and B</button><button data-v="o">A Official</button><button data-v="p">B News</button></div>
+<select id="sta" aria-label="Status"><option value="">Any status</option><option>Proposal</option><option>Announced</option><option>Approved</option><option>Issued</option><option>Contract</option></select>
+<button class="plain" id="more" aria-expanded="false">Filters</button><select id="sec" aria-label="Sector"></select><input id="q" type="search" placeholder="Search stock, ministry or keyword" aria-label="Search">
+<button class="plain" id="star" aria-pressed="false">★ Starred only</button><button class="plain" id="clear">Clear filters</button></div></div>
+<style>
+main{padding-block:8px 48px}article{display:grid;grid-template-columns:130px minmax(0,1.2fr) minmax(0,1fr);gap:8px 28px;padding-block:22px;border-bottom:1px solid var(--line)}
+time{font-weight:500;font-variant-numeric:tabular-nums}.m{color:var(--dim);font-size:14px}h2{font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}article p{margin:6px 0}.amt{font-weight:500;color:var(--ink)}
+.g{margin-bottom:10px}.g>b{display:block;font-size:14px;font-weight:600;color:var(--c)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{border:1px solid var(--c);color:var(--c);background:var(--card);border-radius:6px;padding:0 10px;font-size:15px;min-height:36px}.chip small{font-size:13px;color:var(--dim);margin-left:6px}.chip.off{opacity:.4}.chip.inf{border-style:dashed}.tag{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 7px;margin:0 4px 6px 0;font-size:14px;color:var(--dim)}.tag.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rel{display:inline-flex;align-items:center;gap:6px;margin:0 8px 6px 2px;font-size:14px;font-weight:500;color:var(--r)}.rel b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:5px;background:var(--r);color:var(--bg);font-weight:600}.A{--r:light-dark(#0a6b43,#58cf98)}.B{--r:light-dark(#1450c8,#8ab4ff)}.tag.new{border-color:#ff4f00;color:var(--down)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px 10px 12px 0;border-bottom:1px solid var(--line)}th{font-size:14px;font-weight:500;color:var(--dim)}
+td:nth-child(1){width:26%}td:nth-child(2){width:15%}.st{border:0;background:none;padding:0;min-height:32px;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}.s{border:0;background:none;width:40px;min-height:32px;color:var(--dim);font-size:20px;padding:0}.s[aria-pressed=true]{color:#ff4f00}
+ul{margin:0;padding:0;list-style:none}li{padding-block:2px}li b{color:var(--c);font-weight:600;font-size:14px}.n b{color:var(--c)}.n span{display:block;white-space:nowrap}
+@media(max-width:820px){article{grid-template-columns:1fr}td:nth-child(1){width:34%}td:nth-child(2){width:24%}}
+footer{border-top:1px solid var(--ink);padding-block:20px 48px;color:var(--dim);font-size:14px}footer p{max-width:80ch;margin:0 0 8px}
+</style>
+<main class="w" id="out"><p>Loading announcements…</p></main>
+<nav id="tabs" aria-label="Views"><button data-t="news">News</button><button data-t="stocks">Stocks</button><button data-t="star">★ Starred</button></nav>
+<footer class="w"><p>Status: Proposal is under discussion; Announced is stated but not yet in force; Approved is cleared; Issued is a formal rule, duty or order; Contract is a signed or awarded order. </p><p>Reliability: <span class="rel A"><b>A</b> Official source</span> links to a government or regulator site. <span class="rel B"><b>B</b> News item</span> links to a news, broker, research or other non-government site. The grade describes the source, not the likely effect on a stock.</p><p> A dashed company was inferred, not named in the source.</p><p>L, M and S mark large, mid and small cap and are approximate. Each entry links to its public source; check it there before relying on it.</p><p>Company links are judgements about possible impact. They are information, not investment advice.</p>
+<p>Entries up to 21 December 2026 were compiled from the <a href="https://finsightsinsights-byte.github.io/policy-radar/">Government policy radar</a> site, with headlines and notes rewritten. Later entries were researched separately.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const LAB={up:'May benefit',down:'May be hurt',watch:'Watch'},K=Object.keys(LAB),MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const D0={view:'news',days:'92',dir:'',cap:'',sec:'',sta:'',src:'',q:'',star:false};let S={...D0},DATA=[],META={},seen='',stars=new Set();
+try{stars=new Set(JSON.parse(localStorage.getItem('stars')||'[]'))}catch{}
+try{seen=localStorage.getItem('seen')||''}catch{}
+const off=x=>{try{return/\.gov\.in$|\.rbi\.org\.in$|\.nic\.in$/.test(new URL(x.source.url).hostname)}catch{return false}},safe=u=>/^https?:\/\//.test(u)?u:'#';
+const day=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)},iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const fd=s=>{const[a,b,c]=s.split('-');return +c+' '+MON[b-1]+' '+a};
+const cutoff=()=>{const d=new Date();d.setDate(d.getDate()-S.days);return S.days=='9999'?'':iso(d)};
+const ok=(s,k)=>(!S.cap||s[1]===S.cap)&&(!S.dir||k===S.dir)&&(!S.star||stars.has(s[0]));
+const txt=x=>[x.title,x.note,x.agency,x.sector,x.kind].join(' ').toLowerCase();
+const hitS=(x,s)=>{const q=S.q.trim().toLowerCase();return !q||txt(x).includes(q)||s[0].toLowerCase().includes(q)};
+const list=()=>{const c=cutoff(),q=S.q.trim().toLowerCase(),need=S.cap||S.dir||S.star;
+ return DATA.filter(x=>x.date>=c&&(!S.sec||x.sector===S.sec)&&(!S.sta||x.status===S.sta)&&(!S.src||(S.src==='o')===off(x))&&(K.some(k=>x[k].some(s=>ok(s,k)&&hitS(x,s)))||(!need&&(!q||txt(x).includes(q)))))};
+const starB=n=>`<button class="s" data-star="${E(n)}" aria-pressed="${stars.has(n)}" aria-label="Star ${E(n)}">★</button>`;
+function news(L){return L.map(x=>`<article id="d-${x.date}"><div><time>${fd(x.date)}</time><div class="m">${E(x.kind)}</div></div><div><h2>${E(x.title)}</h2><div class="m">${E(x.agency)} · ${E(x.sector)}</div><div style="margin-top:6px"><span class="tag k">${E(x.status)}</span><span class="rel ${off(x)?'A':'B'}"><b>${off(x)?'A':'B'}</b> ${off(x)?'Official source':'News item'}</span>${seen&&!seen.includes(x.id)?'<span class="tag new">New</span>':''}</div><p>${E(x.note)}</p>${x.amount?`<div class="amt">${E(x.amount)}</div>`:''}<div class="m">Source: <a href="${E(safe(x.source.url))}" target="_blank" rel="noopener">${E(x.source.name)}</a></div></div><div>${K.filter(k=>x[k].length).map(k=>`<div class="g ${k}"><b>${LAB[k]}</b><div class="chips">${x[k].map(s=>`<button class="chip${ok(s,k)&&hitS(x,s)?'':' off'}${s[2]==='inferred'?' inf':''}" data-stock="${E(s[0])}">${E(s[0])}<small>${E(s[1])}</small></button>`).join('')}</div></div>`).join('')}</div></article>`).join('')}
+function tally(L){const m=new Map();L.forEach(x=>K.forEach(k=>x[k].forEach(s=>{if(!ok(s,k)||!hitS(x,s))return;const r=m.get(s[0])||{n:s[0],c:s[1],up:0,down:0,watch:0,a:[]};r[k]++;r.a.push([k,x]);m.set(s[0],r)})));return[...m.values()].sort((a,b)=>b.a.length-a.a.length||a.n.localeCompare(b.n))}
+function stocks(R){return`<table><thead><tr><th>Company</th><th>Mentions</th><th>Announcements</th></tr></thead><tbody>${R.map(r=>`<tr><td>${starB(r.n)}<button class="st" data-stock="${E(r.n)}">${E(r.n)}</button><div class="m">${{L:'Large',M:'Mid',S:'Small'}[r.c]||''} cap</div></td><td class="n">${K.filter(k=>r[k]).map(k=>`<span class="${k}"><b>${r[k]}</b> ${{up:'benefit',down:'hurt',watch:'watch'}[k]}</span>`).join('')}</td><td><ul>${r.a.map(([k,x])=>`<li class="${k}"><b>${LAB[k]}</b> · ${E(x.title)} <span class="m">${fd(x.date).slice(0,-5)}</span></li>`).join('')}</ul></td></tr>`).join('')}</tbody></table>`}
+function scale(L){const v=$('scale'),W=v.clientWidth,H=210,m=120,by={};if(!W||!DATA.length)return;
+ L.forEach(x=>{const b=by[x.date]||(by[x.date]={up:0,down:0,watch:0});K.forEach(k=>b[k]+=x[k].filter(s=>ok(s,k)&&hitS(x,s)).length)});
+ const a=day(cutoff()||DATA.at(-1).date),z=new Date(),X=d=>14+(W-28)*(d-a)/Math.max(1,z-a),mx=Math.max(1,...Object.values(by).map(b=>b.up)),md=Math.max(1,...Object.values(by).map(b=>b.down+b.watch)),u=Math.min(84/mx,50/md,12);
+ let h='';for(let d=new Date(a);d<=z;d.setDate(d.getDate()+1)){const f=d.getDate()===1,x=X(d);h+=`<line x1="${x}" x2="${x}" y1="${m}" y2="${m+(f?14:5)}" stroke="var(--${f?'ink':'line'})"/>`;if(f)h+=`<text x="${Math.min(x,W-34)}" y="${H-6}">${MON[d.getMonth()]}</text>`}
+ h+=`<line x1="14" x2="${W-14}" y1="${m}" y2="${m}" stroke="var(--ink)" stroke-width="2"/><text x="14" y="16">Companies that may benefit ↑</text><text x="14" y="${H-26}">May be hurt, or watch ↓</text>`;
+ const bw=Math.max(5,Math.min(12,(W-28)/110));
+ for(const[d,b]of Object.entries(by)){const x=X(day(d))-bw/2;h+=`<g data-day="${d}"><title>${fd(d)}: ${b.up} may benefit, ${b.down} may be hurt, ${b.watch} watch</title><rect x="${x}" y="${m-b.up*u}" width="${bw}" height="${b.up*u}" fill="var(--up)"/><rect x="${x}" y="${m}" width="${bw}" height="${b.down*u}" fill="#ff4f00"/><rect x="${x}" y="${m+b.down*u}" width="${bw}" height="${b.watch*u}" fill="var(--watch)"/><rect class="hit" x="${x-3}" y="24" width="${bw+6}" height="${H-50}"/></g>`}
+ v.innerHTML=h}
+function draw(){const L=list(),R=tally(L),c=k=>R.filter(r=>r[k]).length;
+ document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.k]===b.dataset.v)));$('star').setAttribute('aria-pressed',S.star);$('star').style.cssText=S.star?'background:var(--ink);color:var(--bg)':'';
+ $('sec').value=S.sec;$('sta').value=S.sta;const nf=['dir','cap','sec','sta','src'].filter(k=>S[k]).length+(S.days!=='92');$('more').textContent=nf?`Filters (${nf})`:'Filters';const tab=S.star?'star':S.view;$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));if($('q').value!==S.q)$('q').value=S.q;
+ $('read').innerHTML=`<div><b>${L.length}</b>announcements</div><div><b>${R.length}</b>companies linked</div><div class="up"><b>${c('up')}</b>may benefit</div><div class="down"><b>${c('down')}</b>may be hurt</div><div><b>${fd(DATA[0].date).slice(0,-5)}</b>latest entry</div>`;
+ $('out').innerHTML=(S.view==='news'?L.length:R.length)?(S.view==='news'?news(L):stocks(R)):`<p>${S.star&&!stars.size?'No starred companies yet. Open Stocks and tap ★ beside a name.':'Nothing matches these filters. Widen the period or clear the filters.'}</p>`;scale(L)}
+document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.k]=b.dataset.v;if(g.dataset.k==='view')location.hash=S.view;draw()});
+$('sta').onchange=e=>{S.sta=e.target.value;draw()};$('more').onclick=()=>$('more').setAttribute('aria-expanded',$('bar').classList.toggle('open'));$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;S.star=t==='star';S.view=t==='news'?'news':'stocks';if(t==='star'&&stars.size)S.view='news';location.hash=S.view;draw();scrollTo(0,0)};
+$('sec').onchange=e=>{S.sec=e.target.value;draw()};$('q').oninput=e=>{S.q=e.target.value;draw()};$('star').onclick=()=>{S.star=!S.star;draw()};$('clear').onclick=()=>{S={...D0,view:S.view};draw()};
+$('out').onclick=e=>{const a=e.target.closest('[data-star]'),b=e.target.closest('[data-stock]');if(a){const n=a.dataset.star;stars.has(n)?stars.delete(n):stars.add(n);try{localStorage.setItem('stars',JSON.stringify([...stars]))}catch{}draw()}else if(b){S.q=b.dataset.stock;S.view='news';location.hash='news';draw();$('bar').scrollIntoView()}};
+$('scale').onclick=e=>{const g=e.target.closest('[data-day]');if(!g)return;const d=g.dataset.day;if(S.view!=='news'){S.view='news';location.hash='news';draw()}const t=$('d-'+d);if(t){t.style.scrollMarginTop=$('bar').offsetHeight+'px';t.scrollIntoView()}};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='news'||h==='stocks')&&h!==S.view){S.view=h;draw()}});
+const born=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-born>6e5)location.reload()});
+if(location.hash==='#stocks')S.view='stocks';
+fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{META=a.find(x=>x.meta)||{};a=a.filter(x=>!x.meta);$('chk').textContent=META.checked?`Last checked ${fd(META.checked.slice(0,10))}, ${META.checked.slice(11)} IST. ${META.note||''}`:'';DATA=a.sort((x,y)=>y.date.localeCompare(x.date));$('sec').innerHTML='<option value="">All sectors</option>'+[...new Set(a.map(x=>x.sector))].sort().map(s=>`<option>${E(s)}</option>`).join('');draw();try{localStorage.setItem('seen',JSON.stringify(a.map(x=>x.id)))}catch{}const ro=new ResizeObserver(()=>scale(list()));ro.observe($('scale'))}).catch(()=>{$('out').textContent='The announcements could not be loaded. Reload the page to try again.'});
+}
+</script></body></html>
