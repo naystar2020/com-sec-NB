@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chart pattern analyser | Compounding Secrets by Nayan Bahua</title>
+<meta name="description" content="Upload a candlestick chart or price file and see chart patterns, trigger levels and targets drawn on it.">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chart Analyser"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1e2023);--ink:light-dark(#0c0d0e,#eceded);--dim:light-dark(#54585e,#a2a6ac);--line:light-dark(#c6c9ce,#363a3f);--up:light-dark(#0a6b43,#58cf98);--down:light-dark(#b83800,#ff7a3d);--flat:light-dark(#2456c4,#8fb0ff)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+button,select,input{font:inherit;color:inherit;min-height:44px}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid #ff4f00;outline-offset:2px}
+header{padding-block:calc(28px + env(safe-area-inset-top)) 24px}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.05;font-weight:500;letter-spacing:-.03em;margin:0}h1 span{display:block;font-size:.42em;letter-spacing:-.01em;line-height:1.3;color:var(--up);font-weight:600;margin-top:6px}
+header p{margin:14px 0 0;color:var(--dim);max-width:62ch}
+h2{font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+#drop{border:1px solid var(--ink);border-radius:10px;background:var(--card);padding:26px 20px}#drop.on{outline:3px solid #ff4f00}
+#drop p{margin:12px 0 0;color:var(--dim);font-size:15px;max-width:62ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.main{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:0 18px;font-weight:500}
+.plain{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 14px}.plain[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input:not([type=file],[type=checkbox]){border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;font-size:16px}
+#msg{margin:14px 0 0;padding:12px 14px;border:1px solid var(--down);border-radius:8px;color:var(--down);background:var(--card)}
+#sum{display:flex;flex-wrap:wrap;gap:12px 36px;margin:0 0 16px}#sum div{font-size:14px;color:var(--dim)}#sum b{display:block;font-size:26px;line-height:1.15;font-weight:500;color:var(--ink)}
+.up{--c:var(--up)}.down{--c:var(--down)}.flat{--c:var(--flat)}#sum .up b,#sum .down b{color:var(--c)}
+canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#tools{margin:10px 0 26px}
+#cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 40px;padding-bottom:40px}@media(max-width:820px){#cols{grid-template-columns:minmax(0,1fr)}}
+.p{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:16px 0}.p[aria-pressed=true]{background:var(--card);box-shadow:0 0 0 12px var(--card);border-radius:2px;position:relative}
+.p strong{font-size:18px;font-weight:600}.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--bg);font-size:14px;font-weight:600;margin-right:9px}
+.tag{color:var(--c);font-weight:600;font-size:14px;margin-left:8px}.p span.t{display:block;color:var(--dim);font-size:15px;margin-top:4px}.p span.s{display:block;margin-top:4px}
+.lv{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:8px;font-size:14px;color:var(--dim)}.lv b{display:block;color:var(--ink);font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0 0 26px;padding:0}li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 0}li em{font-style:normal;color:var(--dim);font-size:14px;text-align:right}li b{font-weight:500;color:var(--c,var(--ink))}
+#cal{border-top:1px solid var(--line);padding-top:14px;margin-bottom:26px}#cal p{margin:0 0 10px;color:var(--dim);font-size:15px}#cal label{flex:1 1 130px;font-size:14px;color:var(--dim)}#cal label input{width:100%;color:var(--ink);display:block}
+#cal .ck{flex:1 1 100%;display:flex;gap:10px;align-items:center;min-height:44px}#cal .ck input{width:20px;min-height:20px;margin:0}
+footer{border-top:1px solid var(--ink);padding-block:22px calc(40px + env(safe-area-inset-bottom));color:var(--dim);font-size:15px}footer p{margin:0 0 10px;max-width:76ch}
+</style></head><body>
+<header class="w"><h1>Compounding Secrets<span>by Nayan Bahua</span></h1>
+<p>Chart pattern analyser. Add a candlestick chart and see its patterns drawn on it, with the level that completes each one, its target, and where it fails.</p></header>
+<main class="w">
+<section id="drop"><div class="row"><button class="main" id="pick">Choose a chart or price file</button><button class="plain" id="demo">Try a sample</button>
+<select id="mode" aria-label="Candle colours"><option value="auto">Detect candle colours</option><option value="green">Green up, red down</option><option value="blue">Blue up, red down</option><option value="swap">Red up, green down</option></select></div>
+<input type="file" id="file" accept="image/*,.csv,text/csv" hidden>
+<p>Use a screenshot with coloured candles, or a CSV with open, high, low and close columns. You can also paste or drop it here. For best results show 60 to 200 candles and hide indicators.</p>
+<p>Your file is read on this device. It is not uploaded.</p><p id="msg" role="alert" hidden></p></section>
+<section id="res" hidden style="padding-top:28px"><div id="sum" aria-live="polite"></div><canvas id="cv" role="img" aria-label="Your chart with patterns drawn on it"></canvas>
+<div class="row" id="tools"><button class="plain" id="all" aria-pressed="true">Show all patterns</button><button class="plain" id="chk" aria-pressed="false">Check candle reading</button><button class="plain" id="save">Save image</button></div>
+<div id="cols"><div><h2>Chart patterns</h2><div id="pats"></div></div>
+<div><div id="cal"><h2>Show levels as prices</h2><p>Enter the highest and lowest price reached by the candles on this chart.</p><div class="row"><label>Highest price<input id="hi" inputmode="decimal" autocomplete="off"></label><label>Lowest price<input id="lo" inputmode="decimal" autocomplete="off"></label><label class="ck"><input type="checkbox" id="log">Chart uses a log scale</label></div></div>
+<h2>Support and resistance</h2><ul id="sr"></ul><h2>Candlestick signals, last 20 candles</h2><ul id="cs"></ul></div></div></section>
+</main>
+<footer class="w"><p>For learning only. This is not investment advice or a recommendation to buy or sell.</p>
+<p>Patterns are found by fixed shape rules and also turn up in random price data. “Shape match” says how closely the chart fits the textbook shape. It is not the chance of a profit. Targets are the usual measured move: the height of the pattern added at the breakout.</p>
+<p><a href="../">Policy impact tracker</a></p></footer>
+<script src="engine.js?v=1"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},S=null,sel=null,check=false,at=CSEngine.at;
+var COL={'1':'#00a866','-1':'#ff4f00','0':'#3d74f5'},CL={'1':'up','-1':'down','0':'flat'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fail(t){$('msg').textContent=t;$('msg').hidden=false}
+function start(o){$('msg').hidden=true;o.res=CSEngine.analyse(o.bars);S=o;sel=null;check=false;$('chk').setAttribute('aria-pressed',false);$('cal').hidden=!o.img;$('chk').hidden=!o.img;$('hi').value=$('lo').value='';$('res').hidden=false;show();draw();$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+var last=null;
+function image(file){last=file;var u=URL.createObjectURL(file),im=new Image();
+ im.onerror=function(){fail('This image could not be opened. Try a PNG or JPG screenshot.')};
+ im.onload=function(){URL.revokeObjectURL(u);var k=Math.min(1,2600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+  var r=CSEngine.read(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,$('mode').value);
+  if(!r||r.bars.length<25){fail('Only '+(r?r.bars.length:0)+' candles could be read, and at least 25 are needed. Use a sharp screenshot with coloured candles, hide indicators, or pick the candle colours above.');return}
+  start({img:c,W:c.width,H:c.height,bars:r.bars,pitch:r.pitch,missing:r.slots-r.bars.length})};im.src=u}
+function prices(b,note){if(!b){fail('No open, high, low and close columns were found in this file.');return}
+ if(b.length<25){fail('This file has '+b.length+' usable rows. At least 25 are needed.');return}
+ var cut=b.length>250;b=b.slice(-250);var nar=innerWidth<700,W=nar?900:1400,H=nar?800:720,hi=-1/0,lo=1/0;b.forEach(function(x){hi=Math.max(hi,x.h);lo=Math.min(lo,x.l)});var pit=(W-60)/b.length;
+ b.forEach(function(x,i){x.x=30+pit*(i+.5)});start({W:W,H:H,bars:b,pitch:pit,hi:hi,lo:lo,note:note||(cut?'Latest 250 rows used':'')})}
+function take(f){if(!f)return;if(/csv|text/.test(f.type)||/\.(csv|txt)$/i.test(f.name)){var r=new FileReader();r.onload=function(){prices(CSEngine.csv(r.result))};r.readAsText(f)}else if(/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name))image(f);else fail('Use an image or a CSV file.')}
+function sample(){var p=[[0,150],[22,112],[32,126],[46,92],[60,125],[71,110],[88,150],[92,147],[101,176],[112,167],[119,169]],s=11,b=[],k=0,pr=150;function R(){return(s=s*16807%2147483647)/2147483647}
+ for(var i=0;i<120;i++){while(p[k+1]&&i>p[k+1][0])k++;var a=p[k],z=p[k+1]||a,c=a[1]+(z[1]-a[1])*(z[0]>a[0]?(i-a[0])/(z[0]-a[0]):0)+(R()-.5)*3;b.push({o:pr,c:c,h:Math.max(pr,c)+R()*1.4,l:Math.min(pr,c)-R()*1.4});pr=c}prices(b,'Sample with made-up prices')}
+/* price labels */
+function money(p){if(p==null)return null;if(S.img){var h=parseFloat($('hi').value.replace(/,/g,'')),l=parseFloat($('lo').value.replace(/,/g,''));if(!(h>l&&l>0))return null;var t=-1/0,m=1/0;S.bars.forEach(function(b){t=Math.max(t,b.h);m=Math.min(m,b.l)});var f=(p-m)/(t-m);p=$('log').checked?l*Math.pow(h/l,f):l+f*(h-l)}
+ return p>0?p.toLocaleString('en-IN',{maximumFractionDigits:p<100?2:p<1000?1:0}):null}
+function ago(i){var d=S.bars.length-1-i;return d<=0?'on the last candle':d===1?'1 candle ago':d+' candles ago'}
+function status(P){var w=P.dir>0?'up':'down';
+ if(P.state==='forming')return P.kind==='lines'?'Still inside its lines. Wait for a close outside them.':'Forming. Needs a close '+(P.dir>0?'above':'below')+' the trigger line to complete.';
+ var t='Broke '+w+' '+ago(P.hit)+(P.expected&&P.expected!==P.dir?', against its usual direction':'');
+ if(P.state==='target')return t+', then reached its target.';if(P.state==='failed')return t+', then failed.';return t+(P.live?'. Target not reached yet.':'. Target never reached so far.')}
+function show(){var r=S.res,n=S.bars.length,lv=r.patterns.filter(function(p){return p.live}),u=lv.filter(function(p){return p.dir>0}).length,d=lv.filter(function(p){return p.dir<0}).length;
+ $('sum').innerHTML='<div class="'+(r.trend>0?'up':r.trend<0?'down':'')+'"><b>'+(r.trend>0?'Rising':r.trend<0?'Falling':'Sideways')+'</b>recent trend</div><div class="up"><b>'+u+'</b>active bullish</div><div class="down"><b>'+d+'</b>active bearish</div><div><b>'+(lv.length-u-d)+'</b>undecided</div><div><b>'+n+'</b>candles read'+(S.missing>0?', '+S.missing+' missed':'')+(S.note?'<br>'+esc(S.note):'')+'</div>';
+ $('pats').innerHTML=r.patterns.length?r.patterns.map(function(P,i){var a=money(P.trigger),t=money(P.target),s=money(P.stop),lvls='';
+  if(P.state==='forming'&&P.kind==='lines'){var x=money(P.upper),y=money(P.lower);if(x&&y)lvls='<span><b>'+x+'</b>breaks up above</span><span><b>'+y+'</b>breaks down below</span>'}
+  else if(a)lvls='<span><b>'+a+'</b>trigger</span>'+(t?'<span><b>'+t+'</b>target</span>':'')+(s?'<span><b>'+s+'</b>fails '+(P.dir>0?'below':'above')+'</span>':'');
+  return'<button class="p '+CL[P.dir]+'" data-i="'+i+'" aria-pressed="'+(sel===i)+'"><span class="n">'+(i+1)+'</span><strong>'+P.name+'</strong><span class="tag">'+(P.dir>0?'Bullish':P.dir<0?'Bearish':'Either way')+(P.live?'':', past')+'</span><span class="s">'+status(P)+'</span><span class="t">'+P.what+' Shape match: '+(P.fit>=.85?'strong':P.fit>=.72?'good':'fair')+'.</span>'+(lvls?'<span class="lv">'+lvls+'</span>':'')+'</button>'}).join(''):'<p>No pattern on this chart is clear enough to mark.</p>';
+ var z=r.levels,row=function(q,k){return'<li><b>'+k+(money(q.p)?' '+money(q.p):'')+'</b><em>'+q.n+' touches</em></li>'};
+ $('sr').innerHTML=(z.up.slice().reverse().map(function(q){return row(q,'Resistance')}).join('')+z.down.map(function(q){return row(q,'Support')}).join(''))||'<li><em>No level has three or more touches.</em></li>';
+ $('cs').innerHTML=r.candles.slice().reverse().slice(0,8).map(function(c){return'<li class="'+CL[c.dir]+'"><b>'+c.name+'</b><em>'+ago(c.i)+'</em></li>'}).join('')||'<li><em>None found.</em></li>';
+ $('all').setAttribute('aria-pressed',sel==null)}
+/* drawing */
+function draw(){var cv=$('cv'),b=S.bars,n=b.length,W=S.W,H=S.H,g=cv.getContext('2d'),pad=.07*H,
+ X=function(i){var j=Math.round(i);return j===i&&b[i]?b[i].x:b[0].x+(b[n-1].x-b[0].x)*i/(n-1)},Y=S.img?function(p){return H-p}:function(p){return pad+(S.hi-p)/(S.hi-S.lo)*(H-2*pad)};
+ var v={x:0,y:0,w:W,h:H};
+ if(sel!=null){var P=S.res.patterns[sel],i0=Math.max(0,P.a-8),i1=Math.min(n-1,Math.max(P.done||0,P.hit||0,P.b)+12),t=-1/0,m=1/0;for(var i=i0;i<=i1;i++){t=Math.max(t,b[i].h);m=Math.min(m,b[i].l)}
+  var x0=Math.max(0,X(i0)-S.pitch),x1=Math.min(W,X(i1)+S.pitch*3),y0=Math.max(0,Y(t)-.06*H),y1=Math.min(H,Y(m)+.06*H);v={x:x0,y:y0,w:x1-x0,h:y1-y0}}
+ var out=Math.max(1100,Math.min(2200,v.w));cv.width=out;cv.height=Math.round(out*v.h/v.w);var k=out/v.w,css=cv.clientWidth||700,px=out/css; // px = canvas pixels per screen pixel
+ var dark=matchMedia('(prefers-color-scheme:dark)').matches;g.setTransform(k,0,0,k,-v.x*k,-v.y*k);
+ if(S.img){g.imageSmoothingQuality='high';g.drawImage(S.img,0,0)}else{g.fillStyle=dark?'#1e2023':'#f7f7f8';g.fillRect(0,0,W,H);b.forEach(function(c){var u=c.c>=c.o;g.fillStyle=u?'#26a69a':'#ef5350';g.fillRect(c.x-.6,Y(c.h),1.2,Math.max(1,Y(c.l)-Y(c.h)));var w=S.pitch*.66;g.fillRect(c.x-w/2,Y(Math.max(c.o,c.c)),w,Math.max(1,Math.abs(Y(c.o)-Y(c.c))))})}
+ var u=px/k;g.lineCap='round';g.lineJoin='round';
+ function path(pts,col,w,dash){if(pts.length<2)return;[['rgba(255,255,255,.85)',w+2.4],[col,w]].forEach(function(s,q){g.beginPath();pts.forEach(function(p,i){i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.setLineDash(dash?[5*u,5*u]:[]);g.strokeStyle=s[0];g.lineWidth=s[1]*u;if(q||!dash)g.stroke()});g.setLineDash([])}
+ function seg(L,a,z){return[[X(a),Y(at(L,a))],[X(z),Y(at(L,z))]]}
+ if(check&&S.img){b.forEach(function(c){var w=S.pitch*.8;g.strokeStyle='#ff00c8';g.lineWidth=1.2*u;g.strokeRect(c.x-w/2,Y(Math.max(c.o,c.c)),w,Math.max(1,Math.abs(Y(c.o)-Y(c.c))));g.beginPath();g.moveTo(c.x,Y(c.h));g.lineTo(c.x,Y(c.l));g.stroke()});return}
+ if(sel==null)S.res.levels.up.concat(S.res.levels.down).forEach(function(q){g.globalAlpha=.7;path([[X(0),Y(q.p)],[X(n-1),Y(q.p)]],'#7d8590',1.2,true);g.globalAlpha=1});
+ var marks=[];
+ S.res.patterns.forEach(function(P,i){if(sel!=null&&sel!==i)return;var c=COL[P.dir],end=P.hit!=null?P.hit:Math.min(n-1,P.b+Math.round((P.b-P.a)*.4));g.globalAlpha=1;var top;
+  if(P.kind==='pts'){path(P.pts.map(function(q){return[X(q.i),Y(q.p)]}),c,2.4);path(seg(P.neck,P.pts[1].i,end),c,2,true);top=P.pts[P.pts.length>>1]; if(P.pts.length===3)top=P.pts[0]}
+  else if(P.kind==='cup'){var q=[],C=P.curve;for(var t=P.x;t<=P.y;t+=(P.y-P.x)/40){var f=2*(t-C.x)/C.w-1;q.push([X(t),Y(C.k+C.m*f*f)])}path(q,c,2.6);if(P.hl)path([[X(P.y),Y(P.rim[1])],[X(P.hl.i),Y(P.hl.p)],[X(end),Y(at(P.neck,end))]],c,2.2);path(seg(P.neck,P.x,end),c,2,true);top={i:P.x,p:P.rim[0]}}
+  else{if(P.kind==='flag')path([[X(P.a),Y(P.dir>0?b[P.a].l:b[P.a].h)],[X(P.e),Y(P.dir>0?b[P.e].h:b[P.e].l)]],c,2.6);var a=P.kind==='flag'?P.e:P.a;path(seg(P.U,a,end),c,2.4);path(seg(P.D,a,end),c,2.4);top={i:a,p:at(P.U,a)}}
+  if(sel!=null&&P.trigger!=null&&P.hit!=null){var xe=X(n-1);[[P.target,'Target'],[P.stop,'Fails']].forEach(function(l){var y=Y(l[0]);if(y<v.y||y>v.y+v.h)return;path([[X(P.hit),y],[Math.min(xe,v.x+v.w),y]],l[1]==='Target'?COL[P.dir]:'#7d8590',1.4,true);var tx=l[1]+(money(l[0])?' '+money(l[0]):'');g.font='600 '+13*u+'px Geist,system-ui,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.lineWidth=4*u;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(tx,v.x+v.w-8*u,y-3*u);g.fillStyle='#0c0d0e';g.fillText(tx,v.x+v.w-8*u,y-3*u)})}
+  marks.push([X(top.i),Y(top.p),i+1,c,top.t===-1])});
+ marks.forEach(function(m,i){var r=12*u,x=Math.max(v.x+r+2*u,Math.min(v.x+v.w-r-2*u,m[0])),y=Math.min(v.y+v.h-r-2*u,Math.max(v.y+r+2*u,m[1]+(m[4]?1:-1)*r*1.7));for(var j=0;j<i;j++)if(Math.hypot(marks[j].x-x,marks[j].y-y)<2*r){x+=2.2*r;j=-1}m.x=x;m.y=y;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=m[3];g.fill();g.lineWidth=2*u;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='600 '+14*u+'px Geist,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m[2],x,y+u*.8)});
+}
+$('pick').onclick=function(){$('file').click()};$('file').onchange=function(){take(this.files[0]);this.value=''};$('demo').onclick=sample;
+$('mode').onchange=function(){if(S&&S.img&&last)image(last);else if(last&&!$('msg').hidden)image(last)};
+document.addEventListener('paste',function(e){var f=[].find.call(e.clipboardData.files,function(x){return/^image|csv/.test(x.type)});if(f){e.preventDefault();take(f)}});
+['dragover','dragleave','drop'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();$('drop').classList.toggle('on',t==='dragover');if(t==='drop')take(e.dataTransfer.files[0])})});
+$('pats').onclick=function(e){var b=e.target.closest('.p');if(!b)return;sel=sel===+b.dataset.i?null:+b.dataset.i;check=false;$('chk').setAttribute('aria-pressed',false);show();draw();if($('cv').getBoundingClientRect().top<0)$('cv').scrollIntoView({block:'start'})};
+$('all').onclick=function(){sel=null;check=false;$('chk').setAttribute('aria-pressed',false);show();draw()};
+$('chk').onclick=function(){check=!check;sel=null;show();this.setAttribute('aria-pressed',check);$('all').setAttribute('aria-pressed',!check);draw()};
+['hi','lo','log'].forEach(function(i){$(i).addEventListener('input',function(){show();draw()})});
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(S)draw()},150)});
+$('save').onclick=function(){$('cv').toBlob(function(b){var f=new File([b],'chart-patterns.png',{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)})};
+})();
+</script></body></html>
